@@ -1,5 +1,111 @@
-//You can edit ALL of the code here
+// You can edit ALL of the code here
+let allEpisodes = [];
+
 function setup() {
+  allEpisodes = getAllEpisodes();
+
+  const searchInput = document.getElementById("search-input");
+  const episodeSelect = document.getElementById("episode-select");
+  const countDisplay = document.getElementById("search-count");
+
+  // Fill the episode dropdown
+  setupEpisodeSelector(episodeSelect);
+
+  // Show all episodes at start
+  makePageForEpisodes(allEpisodes);
+  updateCount(allEpisodes.length, allEpisodes.length, countDisplay);
+
+  // Live search
+  searchInput.addEventListener("input", () => {
+    episodeSelect.value = "all"; // reset selector when typing
+    const term = searchInput.value.trim().toLowerCase();
+    const filtered = allEpisodes.filter((episode) => {
+      const name = (episode.name || "").toLowerCase();
+      const summary = (episode.summary || "").toLowerCase();
+      return name.includes(term) || summary.includes(term);
+    });
+    makePageForEpisodes(filtered);
+    updateCount(filtered.length, allEpisodes.length, countDisplay);
+  });
+
+  // Episode selector
+  episodeSelect.addEventListener("change", () => {
+    searchInput.value = ""; // clear search when picking one episode
+    const value = episodeSelect.value;
+
+    if (value === "all") {
+      makePageForEpisodes(allEpisodes);
+      updateCount(allEpisodes.length, allEpisodes.length, countDisplay);
+      return;
+    }
+
+    const selected = allEpisodes.filter(
+      (ep) => `${ep.season}-${ep.number}` === value,
+    );
+    makePageForEpisodes(selected);
+    updateCount(selected.length, allEpisodes.length, countDisplay);
+  });
+}
+
+function setupEpisodeSelector(selectEl) {
+  selectEl.innerHTML = "";
+
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "Show all episodes";
+  selectEl.appendChild(allOption);
+
+  allEpisodes.forEach((episode) => {
+    const option = document.createElement("option");
+    const code = `S${String(episode.season).padStart(2, "0")}E${String(
+      episode.number,
+    ).padStart(2, "0")}`;
+    option.value = `${episode.season}-${episode.number}`;
+    option.textContent = `${code} - ${episode.name}`;
+    selectEl.appendChild(option);
+  });
+}
+
+function makePageForEpisodes(episodeList) {
+  const root = document.getElementById("root");
+  root.innerHTML = ""; // clear old cards
+
+  episodeList.forEach((episode) => {
+    const card = document.createElement("section");
+    card.classList.add("episode-card");
+
+    const title = document.createElement("h2");
+    title.classList.add("episode-title");
+    title.textContent = `${episode.name} S${String(episode.season).padStart(
+      2,
+      "0",
+    )}E${String(episode.number).padStart(2, "0")}`;
+
+    const photo = document.createElement("img");
+    photo.classList.add("episode-image");
+    photo.src = episode.image ? episode.image.medium : "";
+    photo.alt = episode.name;
+
+    const description = document.createElement("p");
+    description.innerHTML = episode.summary || "";
+
+    const link = document.createElement("a");
+    link.textContent = "TVMaze.com";
+    link.href = episode.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    card.appendChild(title);
+    card.appendChild(photo);
+    card.appendChild(description);
+    card.appendChild(link);
+    root.appendChild(card);
+  });
+}
+
+function updateCount(showing, total, el) {
+  if (!el) return;
+  el.textContent = `Displaying ${showing}/${total} episodes`;
   const rootElement = document.getElementById("root");
 
   // Clear old content
